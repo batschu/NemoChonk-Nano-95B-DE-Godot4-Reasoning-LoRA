@@ -1,0 +1,10 @@
+[
+  {
+    "prompt": "Schreibe mir in Godot 4 (statisch typisiertes GDScript) einen kompakten CharacterBody3D-Controller mit Coyote-Time und Jump-Buffer. Erkläre kurz auf Deutsch.",
+    "response": "[THINK]I need respond in German, precise Godot 4 statically typed GDScript compact CharacterBody3D controller with coyote time and jump buffer. Should explain briefly German. Should produce code likely extends CharacterBody3D, @export vars gravity, speed, jump_velocity, coyote_time, jump_buffer_time. _physics_process delta. Should handle is_on_floor, coyote timer, buffer timer. Input actions jump and move_left/right/forward/back perhaps Input.get_vector"
+  },
+  {
+    "prompt": "Drei Entwickler (Anna, Ben, Clara) nutzen jeweils genau eine Sprache (GDScript, Rust, Python). Anna nutzt kein Python. Ben nutzt GDScript. Welche Sprache nutzt Clara? Begründe Schritt für Schritt auf Deutsch.",
+    "response": "[THINK]I need respond in German, step by step. Should analyze puzzle. Three developers each exactly one language GDScript Rust Python. Anna no Python. Ben GDScript. Since each uses exactly one language, presumably each language used exactly once? Wording \"Drei Entwickler ... nutzen jeweils genau eine Sprache (GDScript, Rust, Python).\" Could imply bijection? Should determine Clara. Ben GDScript. Anna not Python, and GDScript already Ben, so Anna Rust. Clara Python"
+  }
+]
