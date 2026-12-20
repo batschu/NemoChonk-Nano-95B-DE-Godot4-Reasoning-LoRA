@@ -2,7 +2,7 @@
 
 End-to-end reproducible single-GPU MXFP4-resident LoRA fine-tuning, **90-second direct `.basalt` pack merging**, and **11-benchmark A/B evaluation** (4,552 evaluations) for **`mistralai/NemoChonk-Nano-95B-A7B-Preview`** (Mistral 5 Nano 95.2B total / 6.7B active MoE).
 
-- **Trained LoRA Adapter (106.6 MB, Hugging Face):** [Grinsofant/NemoChonk-Nano-95B-DE-Godot4-Reasoning-LoRA](https://huggingface.co/Grinsofant/NemoChonk-Nano-95B-DE-Godot4-Reasoning-LoRA)
+- **Trained LoRA Adapter (106.6 MB, Hugging Face):** [batschu/NemoChonk-Nano-95B-DE-Godot4-Reasoning-LoRA](https://huggingface.co/batschu/NemoChonk-Nano-95B-DE-Godot4-Reasoning-LoRA)
 - **Live Recipe & Benchmark Write-up:** [batschu.com/recipes/mistral-5-nano-95b-de-godot4-lora/](https://batschu.com/recipes/mistral-5-nano-95b-de-godot4-lora/)
 - **Local Serving Setup (RTX 5090M 24 GB · Basalt v3):** [batschu/Mistral-5-Nano-95B-A7B-RTX5090M-Basalt](https://github.com/batschu/Mistral-5-Nano-95B-A7B-RTX5090M-Basalt)
 
@@ -59,7 +59,7 @@ Run simultaneously at `temperature=0.0` (`olares1` serving Base MXFP4 vs. `olare
 
 ```bash
 # 1. Download the 106.6 MB LoRA adapter from Hugging Face
-huggingface-cli download Grinsofant/NemoChonk-Nano-95B-DE-Godot4-Reasoning-LoRA \
+huggingface-cli download batschu/NemoChonk-Nano-95B-DE-Godot4-Reasoning-LoRA \
   lora_adapter.safetensors lora_config.json --local-dir ./lora
 
 # 2. Fold directly into Mistral-5-Nano-Preview-MXFP4.basalt (preserves all 14,336 MXFP4 experts + MTP + Vision byte-identically)
