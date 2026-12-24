@@ -1,0 +1,136 @@
+{
+  "single": {
+    "t0.0": {
+      "python": {
+        "prompt_tokens": 50,
+        "completion_tokens": 700,
+        "ttft_ms": 278.9,
+        "wall_s": 3.097,
+        "wall_tps": 225.99,
+        "decode_tps": 247.99,
+        "reasoning_chars": 1478,
+        "content_chars": 1434,
+        "gpu": {
+          "vram_mib": 23288.0,
+          "power_w": 156.58,
+          "temp_c": 61.69,
+          "util_pct": 99.0
+        }
+      },
+      "german": {
+        "prompt_tokens": 85,
+        "completion_tokens": 700,
+        "ttft_ms": 287.7,
+        "wall_s": 3.973,
+        "wall_tps": 176.21,
+        "decode_tps": 189.69,
+        "reasoning_chars": 0,
+        "content_chars": 2757,
+        "gpu": {
+          "vram_mib": 23532.0,
+          "power_w": 143.37,
+          "temp_c": 62.91,
+          "util_pct": 99.0
+        }
+      },
+      "json": {
+        "prompt_tokens": 71,
+        "completion_tokens": 596,
+        "ttft_ms": 244.9,
+        "wall_s": 2.238,
+        "wall_tps": 266.28,
+        "decode_tps": 298.49,
+        "reasoning_chars": 80,
+        "content_chars": 1481,
+        "gpu": {
+          "vram_mib": 23644.0,
+          "power_w": 135.23,
+          "temp_c": 63.22,
+          "util_pct": 99.0
+        }
+      },
+      "mean_wall_tps": 222.83,
+      "mean_decode_tps": 245.39
+    },
+    "t1.0": {
+      "python": {
+        "prompt_tokens": 50,
+        "completion_tokens": 700,
+        "ttft_ms": 43.7,
+        "wall_s": 2.667,
+        "wall_tps": 262.51,
+        "decode_tps": 266.5,
+        "reasoning_chars": 0,
+        "content_chars": 2551,
+        "gpu": {
+          "vram_mib": 23624.0,
+          "power_w": 144.81,
+          "temp_c": 64.38,
+          "util_pct": 99.0
+        }
+      },
+      "german": {
+        "prompt_tokens": 85,
+        "completion_tokens": 700,
+        "ttft_ms": 32.1,
+        "wall_s": 4.801,
+        "wall_tps": 145.79,
+        "decode_tps": 146.56,
+        "reasoning_chars": 1428,
+        "content_chars": 1577,
+        "gpu": {
+          "vram_mib": 23384.0,
+          "power_w": 143.28,
+          "temp_c": 64.69,
+          "util_pct": 99.0
+        }
+      },
+      "json": {
+        "prompt_tokens": 71,
+        "completion_tokens": 700,
+        "ttft_ms": 32.2,
+        "wall_s": 3.003,
+        "wall_tps": 233.09,
+        "decode_tps": 235.28,
+        "reasoning_chars": 1192,
+        "content_chars": 922,
+        "gpu": {
+          "vram_mib": 23392.0,
+          "power_w": 147.18,
+          "temp_c": 65.56,
+          "util_pct": 99.0
+        }
+      },
+      "mean_wall_tps": 213.8,
+      "mean_decode_tps": 216.11
+    }
+  },
+  "parallel": {
+    "c4": {
+      "streams": 4,
+      "total_tokens": 1280,
+      "wall_s": 3.049,
+      "agg_tps": 419.87,
+      "per_stream_tps": 104.97,
+      "gpu": {
+        "vram_mib": 23550.0,
+        "power_w": 140.77,
+        "temp_c": 66.78,
+        "util_pct": 99.0
+      }
+    },
+    "c8": {
+      "streams": 8,
+      "total_tokens": 2560,
+      "wall_s": 4.235,
+      "agg_tps": 604.5,
+      "per_stream_tps": 75.56,
+      "gpu": {
+        "vram_mib": 23546.0,
+        "power_w": 145.77,
+        "temp_c": 67.66,
+        "util_pct": 98.0
+      }
+    }
+  }
+}

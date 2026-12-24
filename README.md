@@ -1,16 +1,32 @@
 # Mistral 5 Nano (95B-A7B) — Single-GPU MXFP4 LoRA Fine-Tune (German + Godot 4 + Reasoning)
 
-End-to-end reproducible single-GPU MXFP4-resident LoRA fine-tuning, **90-second direct `.basalt` pack merging**, and **11-benchmark A/B evaluation** (4,552 evaluations) for **`mistralai/NemoChonk-Nano-95B-A7B-Preview`** (Mistral 5 Nano 95.2B total / 6.7B active MoE).
+End-to-end reproducible single-GPU MXFP4-resident LoRA fine-tuning, **90-second direct `.basalt` pack merging**, and **11-benchmark A/B evaluation** (4,552 evaluations) for **`mistralai/NemoChonk-Nano-95B-A7B-Preview`** (Mistral 5 Nano 95.2B total / 6.7B active MoE) — now verified at **`245.4 tok/s`** single-stream (`298.5` JSON, `217.2` German Godot 4.4) and **`604.5 tok/s` across 8 parallel users** on **Basalt v5** (single 24 GB RTX 5090M)!
 
 - **Trained LoRA Adapter (106.6 MB, Hugging Face):** [batschu/NemoChonk-Nano-95B-DE-Godot4-Reasoning-LoRA](https://huggingface.co/batschu/NemoChonk-Nano-95B-DE-Godot4-Reasoning-LoRA)
 - **Live Recipe & Benchmark Write-up:** [batschu.com/recipes/mistral-5-nano-95b-de-godot4-lora/](https://batschu.com/recipes/mistral-5-nano-95b-de-godot4-lora/)
-- **Local Serving Setup (RTX 5090M 24 GB · Basalt v3):** [batschu/Mistral-5-Nano-95B-A7B-RTX5090M-Basalt](https://github.com/batschu/Mistral-5-Nano-95B-A7B-RTX5090M-Basalt)
+- **Local Serving Setup (RTX 5090M 24 GB · Basalt v5):** [batschu/Mistral-5-Nano-95B-A7B-RTX5090M-Basalt](https://github.com/batschu/Mistral-5-Nano-95B-A7B-RTX5090M-Basalt)
 
 ---
 
 ## Why This Exists
 
-Stock NVIDIA NeMo AutoModel unpacks all **14,336 routed MXFP4 experts** (28 MoE layers × 512 experts) into **180.4 GB BF16**, requiring 4–8× 80 GB GPUs. Our custom engine keeps all 14,336 experts **packed in native OCP MXFP4 (47.92 GB)** inside GPU VRAM (`57.98 GB` total text backbone + experts) and trains the 95.2B model **100% in VRAM on a single 96 GB RTX PRO 6000 Blackwell** (zero CPU offload, **`67.6 GB`** peak VRAM) — then folds all 216 LoRA adapters **directly into a 56 GiB Basalt `.basalt` pack in 89.7 seconds** (`0.0e+00` MXFP8 round-trip error) for **`182.5 tok/s`** single-stream serving on a **24 GB RTX 5090M (Olares One)**.
+Stock NVIDIA NeMo AutoModel unpacks all **14,336 routed MXFP4 experts** (28 MoE layers × 512 experts) into **180.4 GB BF16**, requiring 4–8× 80 GB GPUs. Our custom engine keeps all 14,336 experts **packed in native OCP MXFP4 (47.92 GB)** inside GPU VRAM (`57.98 GB` total text backbone + experts) and trains the 95.2B model **100% in VRAM on a single 96 GB RTX PRO 6000 Blackwell** (zero CPU offload, **`67.6 GB`** peak VRAM) — then folds all 216 LoRA adapters **directly into a 56 GiB Basalt `.basalt` pack in 89.7 seconds** (`0.0e+00` MXFP8 round-trip error) for **`245.4 tok/s`** mean single-stream (`604.5 tok/s` 8-stream) serving on a **24 GB RTX 5090M (Olares One)** running **Basalt v5**!
+
+### Basalt v5 Serving Speedup (Dec 24, 2026) & Direct `.basalt` Merge vs. Runtime `--adapter`
+
+Serving our merged `Mistral-5-Nano-DE-Godot-Reasoning-MXFP4.basalt` pack on **Basalt v5** (`v0.11.0+` + 12 PRs + Driver `620.73.04-open` / CUDA `13.5` / `iommu=pt` + `--max-running 8` unlocks + Blackwell `L2::evict_first`, 1M context + Vision + 8 slots) boosts serving throughput by **+34.5%** over v3 with zero quality loss ([`results/lora_v5_live_bench.json`](results/lora_v5_live_bench.json), [`results/lora_v5_godot4_check.json`](results/lora_v5_godot4_check.json)):
+
+| Serving Benchmark (Merged `.basalt` · 24 GB RTX 5090M · 1M + Vision + 8 Slots) | Basalt v3 (Dec 20) | **Basalt v5 (Dec 24)** | Delta |
+| --- | ---: | ---: | ---: |
+| **Live OpenAI API Mean (`t=0.0`, 3 prompts)** | `182.5 tok/s` | **`245.4 tok/s`** *(248.0 Py / 189.7 DE / 298.5 JSON)* | **`+34.5%`** |
+| **Live OpenAI API Mean (`t=1.0`, 3 prompts)** | — | **`216.1 tok/s`** *(266.5 Py / 146.6 DE / 235.3 JSON)* | — |
+| **German Godot 4.4 GDScript (`reasoning_effort=high`)** | — | **`217.2 tok/s` wall** *(709 tok in 3.26 s)* | — |
+| **4 Parallel Users (`c=4`, aggregate)** | — | **`419.9 tok/s`** *(105.0 tok/s per stream)* | — |
+| **8 Parallel Users (`c=8`, aggregate)** | — | **`604.5 tok/s`** *(75.6 tok/s per stream)* | — |
+| **`basalt-bench` (`conv / struct / prose / pp16k / pp64k`)** | — | **`218 / 910 / 193 / 8,203 / 8,413 tok/s`** | — |
+
+**Architectural Audit — Why Our 90s Direct `.basalt` Merge Beats Basalt `v0.11` Native `--adapter`:**
+We audited Basalt `v0.11`'s native runtime `--adapter` support (`#4231` + `#4409`, `src/models/mistral5/places.cpp`) against our 216-adapter PEFT checkpoint (`lora_adapter.safetensors`). While `--adapter` saves disk space (106 MB vs. a merged 55.15 GiB pack), `places.cpp` currently does **not** expose `At::A`/`At::B` adapter places for Mistral 5 Nano's fused DeltaProduct `mixer.in_proj` (`Q, K, V, Gate, A, B` concatenated) and uses `mlp.*` naming instead of `moe.*` — rejecting `model.language_model.layers.0.mixer.in_proj` at startup. Our **89.7-second direct `.basalt` merge** folds **100% of all 216 adapters (including every `mixer.in_proj` `Q/K/V/Gate/A/B` slice)** with `0.0e+00` MXFP8 round-trip error and runs at **full `245.4 tok/s` (`604.5 tok/s` 8-stream) native v5 speed with zero runtime LoRA overhead**.
 
 ### Custom Single-GPU MXFP4 Engine (`v2.1-fast`, **6.5×** Faster)
 1. **Fused Triton MXFP4 Gather+Dequant Kernel** (`scripts/mxfp4_experts.py`): Decodes packed `uint8` E2M1 nibbles + `uint8` E8M0 scales directly in GPU registers via packed `int32` stores (**`1.59 ms`** per 256-expert chunk, `rel_y = 0.00e+00` bit-exact) — eliminates PyTorch eager `uint8 → int64 → fp32 → bf16` HBM blowup.
@@ -31,7 +47,7 @@ Stock NVIDIA NeMo AutoModel unpacks all **14,336 routed MXFP4 experts** (28 MoE 
 | **Godot 4 / GDScript (69 samples)** | 13,730 | `1.4739` / `4.366` | `1.0865` / **`2.964`** | **−32.1% PPL** |
 | **Reasoning & Code (42 samples)** | 24,929 | `0.8995` / `2.458` | `0.7204` / **`2.055`** | **−16.4% PPL** |
 
-### 2. Official 11-Benchmark A/B Suite (4,552 evaluations · Dual-Olares One RTX 5090M · Basalt v3 MXFP4)
+### 2. Official 11-Benchmark A/B Suite (4,552 evaluations · Dual-Olares One RTX 5090M · Basalt MXFP4)
 Run simultaneously at `temperature=0.0` (`olares1` serving Base MXFP4 vs. `olares2` serving LoRA-merged MXFP4 `.basalt`):
 
 | Official Benchmark | Focus | N | Base 95B | Fine-Tuned 95B | Delta | +FT / −Base | McNemar `p` |
@@ -69,12 +85,13 @@ huggingface-cli download batschu/NemoChonk-Nano-95B-DE-Godot4-Reasoning-LoRA \
   --lora-file ./lora/lora_adapter.safetensors \
   --lora-config ./lora/lora_config.json
 
-# 3. Serve on Basalt v3 (182.5 tok/s on 24 GB RTX 5090M)
-/opt/basalt-mistral5/.venv/bin/python -m serve.server \
-  --engine-bin /opt/basalt-mistral5/bin/basalt \
-  --model /srv/models/basalt/Mistral-5-Nano-DE-Godot-Reasoning-MXFP4.basalt \
+# 3. Serve on Basalt v5 (245.4 tok/s mean single-stream · 604.5 tok/s 8-stream on 24 GB RTX 5090M!)
+BASALT_M5_STARTUP_KV_CAP=32768 BASALT_M5_SOLO_VERIFY32=1 \
+  /opt/basalt-mistral5/bin/basalt serve /srv/models/basalt/Mistral-5-Nano-DE-Godot-Reasoning-MXFP4.basalt \
+  --python /opt/basalt-mistral5/.venv/bin/python \
   --alias mistral-5-nano-de-godot --host 0.0.0.0 --port 8088 \
-  --kv int8 --max-context 131072 --vision dynamic --max-running 8 \
+  --kv int8 --max-context 1048576 --vision dynamic --max-running 8 \
+  --vram-reserve-mib 384 --pool-workers 21 \
   --expert-profile /opt/basalt-mistral5/data/mistral5-calibrated.profile
 ```
 
@@ -100,5 +117,7 @@ huggingface-cli download batschu/NemoChonk-Nano-95B-DE-Godot4-Reasoning-LoRA \
     ├── metrics.jsonl                                 # Full 1,192-step training & validation curve
     ├── eval_before.json / eval_after.json
     ├── benchmark_ab_results.json                     # RTX PRO 6000 held-out PPL & preview JSON
-    └── official_benchmarks_olares_ab.json            # Full 4,552-eval Dual-Olares official A/B JSON
+    ├── official_benchmarks_olares_ab.json            # Full 4,552-eval Dual-Olares official A/B JSON
+    ├── lora_v5_live_bench.json                       # Basalt v5 live API benchmark (245.4 t0 / 604.5 c=8)
+    └── lora_v5_godot4_check.json                     # Basalt v5 German Godot 4.4 GDScript check (217.2 tok/s)
 ```

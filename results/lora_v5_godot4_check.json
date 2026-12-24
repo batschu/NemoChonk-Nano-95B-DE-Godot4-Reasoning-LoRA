@@ -1,0 +1,7 @@
+{
+  "wall_tps": 217.16,
+  "completion_tokens": 709,
+  "wall_s": 3.265,
+  "reasoning_head": "I need respond in German with clean Godot 4.4 GDScript CharacterBody3D move_and_slide gravity from ProjectSettings typed signal health_changed(new_hp: int). Should provide code likely concise explanation. Should think through Godot 4.4 specifics. CharacterBody3D script extends CharacterBody3D. signa",
+  "content_head": "```gdscript\nextends CharacterBody3D\n\nsignal health_changed(new_hp: int)\n\n@export var max_health: int = 100\n\nvar current_health: int\nvar gravity: float\n\n\nfunc _ready() -> void:\n\tcurrent_health = max_health\n\tgravity = ProjectSettings.get_setting(\"physics/3d/default_gravity\")\n\thealth_changed.emit(current_health)\n\n\nfunc _physics_process(delta: float) -> void:\n\tif not is_on_floor():\n\t\tvelocity.y -= gravity * delta\n\n\tmove_and_slide()\n\n\nfunc take_damage(amount: int) -> void:\n\tif amount <= 0:\n\t\treturn\n\n"
+}
