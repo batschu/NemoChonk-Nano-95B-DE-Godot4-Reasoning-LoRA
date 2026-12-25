@@ -1,0 +1,11 @@
+{
+  "completion_tokens": 1024,
+  "wall_s": 3.847,
+  "ttft_ms": 220.1,
+  "wall_tps": 266.16,
+  "decode_tps": 282.03,
+  "has_characterbody3d": true,
+  "has_get_gravity": true,
+  "reasoning_chars": 1775,
+  "content_chars": 1573
+}
